@@ -34,7 +34,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous (name = "The Green, Mean, Fighting Machine")
 public class AutoCodeStrat1 extends OpMode {
     private Follower follower;
-    private DcMotor flywheel;
+    private DcMotor shooter;
     private DcMotor transfer;
     private DcMotor intake;
     /**
@@ -42,25 +42,30 @@ public class AutoCodeStrat1 extends OpMode {
      */
     private final PoseFactory poseFactory = PoseFactory.degrees();
     public static final double i_power = -0.666666666666666666667;
-    public static final double t_power = -0.666666666666666666667;
-    public static final double f_power = 1.0;
+    public static final double t_power = 0.666666666666667;
+    public static final double f_power = 0.69;
 
     public static final double waitS = 2500;
     public static final double waitL = 5000;
 
     public Command shoot1(){
         return sequential(
-                instant(() -> flywheel.setPower(f_power)),
+                instant(() -> shooter.setPower(f_power)),
 
-                waitUntil(() -> System.currentTimeMillis() >= shootStart + 1000),
+                waitUntil(() -> System.currentTimeMillis() >= shootStart + 2000),
 
+
+                instant(() -> intake.setPower(i_power)),
                 instant(() -> transfer.setPower(t_power)),
 
-                waitUntil(() -> System.currentTimeMillis() >= shootStart + waitS),
+
+                waitUntil(() -> System.currentTimeMillis() >= shootStart + 4000),
 
                 instant(() -> {
+
                     transfer.setPower(0);
-                    flywheel.setPower(0);
+                    shooter.setPower(0);
+                    intake.setPower(0);
                 })
         );
     }
@@ -124,7 +129,9 @@ public class AutoCodeStrat1 extends OpMode {
 
 
                 follow(follower, Paths.path2()),
+
                 collectPollen(),
+                follow(follower, Paths.pathS()),
                 follow(follower, Paths.path3()),
                 follow(follower, Paths.path4()),
                 instant(() -> {
@@ -135,7 +142,7 @@ public class AutoCodeStrat1 extends OpMode {
                 instant(() -> {
                     intake.setPower(0);
                     transfer.setPower(0);
-                    flywheel.setPower(0);
+                    shooter.setPower(0);
                 })
 
 
@@ -151,17 +158,17 @@ public class AutoCodeStrat1 extends OpMode {
          * Instantiate the flywheel object with configuration name "flywheel"
          */
         Scheduler.reset();
-        flywheel = hardwareMap.get(DcMotor.class, "flywheel");
-        intake = hardwareMap.get(DcMotor.class, "transfer");
+        shooter = hardwareMap.get(DcMotor.class, "shooter");
+        intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         intake.setPower(0);
         transfer.setPower(0);
-        flywheel.setPower(0);
+        shooter.setPower(0);
 
         follower.setPose(Paths.start);
         follower.update();
@@ -195,7 +202,7 @@ public class AutoCodeStrat1 extends OpMode {
         //saves your position in that file
         intake.setPower(0);
         transfer.setPower(0);
-        flywheel.setPower(0);
+        shooter .setPower(0);
         Scheduler.reset();
     }
 

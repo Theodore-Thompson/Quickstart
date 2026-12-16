@@ -15,9 +15,9 @@ public class Paths {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
     public static final Pose start = poseFactory.of(48.0686, 6.3125, 90);
-    public static final Pose path1 = poseFactory.of(48.7436, 22.1622, 80);
-    public static final Pose point2Start = poseFactory.of(48.7436, 22.1622, 80);
-    public static final Pose point2 = poseFactory.of(8.1797, 7.0125, 90);
+    public static final Pose path1 = poseFactory.of(48.7436, 22.1622, 90);
+    public static final Pose point2Start = poseFactory.of(48.7436, 22.1622, 90);
+    public static final Pose point2 = poseFactory.of(8.1797, 7.0125, -270);
     public static final Pose point2Control1 = poseFactory.of(30.1832, 59.3324, 0);
     public static final Pose point3Start = poseFactory.of(8.1797, 7.0125, 90);
     public static final Pose point3 = poseFactory.of(41.2986, 122.1168, -60);
@@ -28,6 +28,11 @@ public class Paths {
     public static final Pose point5 = poseFactory.of(7.5548, 97.6119, 0);
     public static final Pose point5Control1 = poseFactory.of(14.2369, 45.7069, 0);
 
+    public static final Pose parkR = poseFactory.of(12, 36, 180);
+
+    // Blue PARK position
+    public static final Pose parkB = poseFactory.of(132, 108, 0);
+
 
 
 
@@ -37,9 +42,12 @@ public class Paths {
     }
 
     public static Path path2() {
-        return curve(point2Start, point2Control1, point2).linear(point2Start, point2);
+        return line(point2Start, point2).linear(point2Start, point2);
     }
 
+    public static Path pathS() {
+        return line(point2, path1).linear(point2, path1);
+    }
     public static Path path3() {
         return line(point3Start, point3).linear(point3Start, point3);
     }
@@ -51,4 +59,12 @@ public class Paths {
     public static Path path5() {
         return curve(point5Start, point5Control1, point5).linear(point5Start, point5);
     }
+    public static Path parkR(){
+        return curve(start, parkR).linear(start, parkR);
+    }
+    public static Path parkB(){
+        return curve(start, parkB).linear(start, parkB);
+    }
+
+
 }

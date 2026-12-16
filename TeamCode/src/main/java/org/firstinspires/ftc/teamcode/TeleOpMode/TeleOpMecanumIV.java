@@ -218,13 +218,13 @@ public class TeleOpMecanumIV extends OpMode {
         // Shooter encoder.
 
         shooter.setMode(
-                DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
 
         shooter.setMode(
-                DcMotor.RunMode.RUN_USING_ENCODER);
+                DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         shooter.setZeroPowerBehavior(
-                DcMotor.ZeroPowerBehavior.FLOAT);
+                DcMotorEx.ZeroPowerBehavior.FLOAT);
 
         // Preserve your previous PIDF starting values.
         // These have NOT been experimentally tuned.
