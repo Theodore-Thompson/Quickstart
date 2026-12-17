@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.HiveCalc;
 import org.firstinspires.ftc.teamcode.HiveCalc.Alliance;
 
-@TeleOp(name = "Mark V")
+@TeleOp(name = "Mark VI - RED")
 public class TeleOpMecanumVI extends OpMode {
 
 
@@ -98,7 +98,7 @@ public class TeleOpMecanumVI extends OpMode {
     public static final double launchHeight = 14;         // in, ball exit height
     public static final double launchAngle = Math.toRadians(20); // from horizontal
     public static final double wheelRadius = 1.417;          // in
-    public static final double Curry  = 0.6;     // tune this - Efficience of shot
+    public static final double Curry  = 0.6;     // tune this - Efficiency of shot
 
 
 
@@ -333,6 +333,8 @@ public class TeleOpMecanumVI extends OpMode {
             telemetry.addData("Current Target RPM", targetRPM);
             telemetry.addData("Actual RPM", actualRPM);
             telemetry.addData("Shooter ready", shooterReady);
+            telemetry.addData("Field Y Position", fieldY);
+            telemetry.addData("Field X Position" , fieldX);
             telemetry.update();
 
         }
