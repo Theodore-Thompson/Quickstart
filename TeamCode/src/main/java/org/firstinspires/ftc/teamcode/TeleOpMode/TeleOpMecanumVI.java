@@ -95,7 +95,7 @@ public class TeleOpMecanumVI extends OpMode {
     private static final double rpmOffset = 0.04;
     public static final double g = 386.09;          // in/s^2
     public static final double targetHeight = HiveCalc.TARGET_Z; // 64 in
-    public static final double launchHeight = ?;         // in, ball exit height
+    public static final double launchHeight = 14;         // in, ball exit height
     public static final double launchAngle = Math.toRadians(20); // from horizontal
     public static final double wheelRadius = 1.417;          // in
     public static final double Curry  = 0.6;     // tune this - Efficience of shot
