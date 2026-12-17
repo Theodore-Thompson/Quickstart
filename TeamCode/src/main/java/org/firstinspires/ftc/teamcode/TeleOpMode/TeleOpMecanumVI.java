@@ -12,7 +12,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.HiveCalc;
+import org.firstinspires.ftc.teamcode.HiveCalc.Alliance;
 
 @TeleOp(name = "Mark V")
 public class TeleOpMecanumVI extends OpMode {
@@ -40,17 +43,13 @@ public class TeleOpMecanumVI extends OpMode {
 
     private static final double TARGET_Z = 64.0;
 
-    private enum Alliance {
-        RED,
-        BLUE
-    }
+
+
 
 
     //Settings for Shooter - PID Necessary for both AutoAlign and ShooterRPM
 
-    private final double[] calibrationDistances = {
-            24, 36, 48, 60, 72
-    };
+
 
     private double ticksPerRev;
 
@@ -89,8 +88,19 @@ public class TeleOpMecanumVI extends OpMode {
     private double lastYError = 0;
 
     private double lastRuntime = 0;
+    private Alliance alliance = Alliance.RED;
     private double targetX;
     private double targetY;
+    private boolean shooterReady = false;
+    private static final double rpmOffset = 0.04;
+    public static final double g = 386.09;          // in/s^2
+    public static final double targetHeight = HiveCalc.TARGET_Z; // 64 in
+    public static final double launchHeight = ?;         // in, ball exit height
+    public static final double launchAngle = Math.toRadians(20); // from horizontal
+    public static final double wheelRadius = 1.417;          // in
+    public static final double Curry  = 0.6;     // tune this - Efficience of shot
+
+
 
 
 
@@ -105,6 +115,10 @@ public class TeleOpMecanumVI extends OpMode {
         //SetPose must be set to the final value from the AutoAlign
 
         follower.setPose(new Pose(10, 10, 0));
+
+        targetX = HiveCalc.RED_X;
+        targetY = HiveCalc.RED_Y;
+
 
         // Drive motors.
 
@@ -155,13 +169,14 @@ public class TeleOpMecanumVI extends OpMode {
 
         telemetry.addData("Encoder Ticks/Rev", ticksPerRev);
 
-        telemetry.addData("Alliance", Alliance.RED); // Change on Competition Day depending on alliance, or create two seperate OpModes. For now will be set to the Red
+        telemetry.addData("Alliance", HiveCalc.RED_X); // Change on Competition Day depending on alliance, or create two seperate OpModes. For now will be set to the Red
 
         telemetry.update();
 
 
 
     }
+    @Override
     public void start() {
 
         resetRuntime();
@@ -189,29 +204,18 @@ public class TeleOpMecanumVI extends OpMode {
 
         double robotHeading = pose.heading();
 
-        //Alliance Choice
-
-        boolean currentAlignment = false;
+        //Alliance Choice - use Dpad Down to Select.
 
         if(gamepad1.dpadDownWasPressed()){
-            if(targetX == RED_X){
-                targetX = BLUE_X;
-                targetY = BLUE_Y;
+            if(alliance == Alliance.RED){
+                alliance = Alliance.BLUE;
+                targetX = HiveCalc.BLUE_X;
+                targetY = HiveCalc.BLUE_Y;
+            } else {
+                alliance = Alliance.RED;
+                targetX = HiveCalc.RED_X;
+                targetY = HiveCalc.RED_Y;
             }
-            else if (targetX == BLUE_X){
-                targetX = RED_X;
-                targetY = RED_Y;
-            }
-            else{
-                targetX = RED_X;
-                targetY = RED_Y;
-            }
-        }
-
-        if(targetX == RED_X){
-            currentAlignment = false;
-        } else{
-            currentAlignment = true;
         }
 
         //Hive Distance Calculation
@@ -238,24 +242,32 @@ public class TeleOpMecanumVI extends OpMode {
 
         //AutoAlign Values and Selection
 
-        boolean autoAlignActive = false;
-        if(gamepad1.yWasPressed() && autoAlignActive == false){
-            autoAimEnabled = true;
-            if(autoAimEnabled){
-                holdX = robotX;
-                holdY = robotY;
+        if(gamepad1.yWasPressed()){
+            autoAimEnabled = !autoAimEnabled;
+            lastHeadingError = headingError;
+            lastXError = 0;
+            lastYError = 0;
+        }
+        if (gamepad1.rightBumperWasPressed()) {
+            shooterEnabled = !shooterEnabled;
+        }
+        targetRPM = HiveCalc.calculateRPM(distance);
+        targetTPS = HiveCalc.rpmToTPS(targetRPM);
 
-                lastXError = 0;
-                lastYError = 0;
-                lastHeadingError = 0;
+        if (shooterEnabled && HiveCalc.isCalibrated()){
+            shooter.setVelocity(targetTPS);
+        } else {
+            shooter.setVelocity(0);
+        }
+        actualRPM = HiveCalc.tpsToRPM(shooter.getVelocity());
 
-            }
+        shooterReady = shooterEnabled && targetRPM > 0 && Math.abs(actualRPM - targetRPM) <= targetRPM * rpmOffset;
 
-        }else if (gamepad1.yWasPressed()){
-            autoAimEnabled = false;
-            if(autoAimEnabled == false){
-
-            }
+        if(gamepad1.right_trigger > 0.5 && shooterReady){
+            transfer.setPower(0.60);
+            intake.setPower(-0.60);
+        }else{
+            transfer.setPower(0.0);
         }
 
 
@@ -308,11 +320,20 @@ public class TeleOpMecanumVI extends OpMode {
             lastXError = 0;
             lastYError = 0;
 
+            lastRuntime = currentRuntime;
 
 
 
 
 
+            telemetry.addData("Alliance", alliance);
+            telemetry.addData("Auto aim", autoAimEnabled);
+            telemetry.addData("dt", dt);
+            telemetry.addData("Distance" , distance);
+            telemetry.addData("Current Target RPM", targetRPM);
+            telemetry.addData("Actual RPM", actualRPM);
+            telemetry.addData("Shooter ready", shooterReady);
+            telemetry.update();
 
         }
 

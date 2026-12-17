@@ -1,6 +1,13 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.TeleOpMode.TeleOpMecanumVI.Curry;
+import static org.firstinspires.ftc.teamcode.TeleOpMode.TeleOpMecanumVI.g;
+import static org.firstinspires.ftc.teamcode.TeleOpMode.TeleOpMecanumVI.launchAngle;
+import static org.firstinspires.ftc.teamcode.TeleOpMode.TeleOpMecanumVI.launchHeight;
+import static org.firstinspires.ftc.teamcode.TeleOpMode.TeleOpMecanumVI.targetHeight;
+import static org.firstinspires.ftc.teamcode.TeleOpMode.TeleOpMecanumVI.wheelRadius;
+
 public class HiveCalc {
 
 
@@ -103,7 +110,7 @@ public class HiveCalc {
             300, 400, 500, 600, 700
     };
 
-    public static double calculateRPM(double distance) {
+   /* public static double calculateRPM(double distance) {
 
         if (!TABLE_CALIBRATED) {
             return 0;
@@ -134,6 +141,21 @@ public class HiveCalc {
         }
 
         return 0;
+    }*/
+
+    public static double calculateRPM(double distance){
+        double tan = Math.tan(launchAngle);
+        double cos = Math.cos(launchAngle);
+
+        double denom = 2*cos*cos*(distance*tan - (targetHeight - launchHeight));
+
+        if (denom <= 0) {
+            return 0;
+        }
+        double velocity = Math.sqrt(g * distance * distance/denom);
+        double angularVelocity = velocity / Curry;
+
+        return angularVelocity / wheelRadius * 60.0 / (2*Math.PI);
     }
 
     public static boolean isCalibrated() {
