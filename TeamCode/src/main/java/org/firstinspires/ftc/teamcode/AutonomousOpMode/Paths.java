@@ -14,7 +14,8 @@ public class Paths {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public static final Pose start = poseFactory.of(48.0686, 6.3125, 90);
+    public static final Pose startRed = poseFactory.of(9, 84, 90);
+    public static final Pose startBlue = poseFactory.of(135, 60, 270);
     public static final Pose path1 = poseFactory.of(48.7436, 22.1622, 90);
     public static final Pose point2Start = poseFactory.of(48.7436, 22.1622, 90);
     public static final Pose point2 = poseFactory.of(8.1797, 7.0125, -270);
@@ -37,8 +38,8 @@ public class Paths {
 
 
     // Path methods
-    public static Path path1() {
-        return line(start, path1).linear(start, path1);
+    public static Path path1Red() {
+        return line(startRed, path1).linear(startRed, path1);
     }
 
     public static Path path2() {
@@ -60,10 +61,10 @@ public class Paths {
         return curve(point5Start, point5Control1, point5).linear(point5Start, point5);
     }
     public static Path parkR(){
-        return curve(start, parkR).linear(start, parkR);
+        return curve(startRed, parkR).linear(startRed, parkR);
     }
     public static Path parkB(){
-        return curve(start, parkB).linear(start, parkB);
+        return curve(startBlue, parkB).linear(startBlue, parkB);
     }
 
 

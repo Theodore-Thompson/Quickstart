@@ -11,14 +11,17 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
+import org.firstinspires.ftc.teamcode.PoseStorage;
 
 
+import org.firstinspires.ftc.teamcode.PositStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.HiveCalc;
 import org.firstinspires.ftc.teamcode.HiveCalc.Alliance;
 
 @TeleOp(name = "Mark VI - RED")
-public class TeleOpMecanumVI extends OpMode {
+public class TeleOpMecanumVI  extends OpMode {
 
 
     //Motors
@@ -30,6 +33,7 @@ public class TeleOpMecanumVI extends OpMode {
     private DcMotor intake;
     private DcMotor transfer;
     private DcMotorEx shooter;
+    private Servo servo;
 
     private Follower follower;
 
@@ -37,7 +41,8 @@ public class TeleOpMecanumVI extends OpMode {
 
     private static final double RED_X = 58.0;
     private static final double RED_Y = 72.0;
-
+    private static final long POSE_MAX_AGE_MS = 10 * 60 * 1000;
+    private static final Pose DEFAULT_START = new Pose(48.0686, 6.3125, Math.toRadians(90));
     private static final double BLUE_X = 84.0;
     private static final double BLUE_Y = 72.0;
 
@@ -88,6 +93,8 @@ public class TeleOpMecanumVI extends OpMode {
     private double lastYError = 0;
 
     private double lastRuntime = 0;
+    private boolean fieldCentric = true;
+    private double headingOffset = 0;
     private Alliance alliance = Alliance.RED;
     private double targetX;
     private double targetY;
@@ -96,7 +103,7 @@ public class TeleOpMecanumVI extends OpMode {
     public static final double g = 386.09;          // in/s^2
     public static final double targetHeight = HiveCalc.TARGET_Z; // 64 in
     public static final double launchHeight = 14;         // in, ball exit height
-    public static final double launchAngle = Math.toRadians(20); // from horizontal
+    public static final double launchAngle = Math.toRadians(70); // from horizontal
     public static final double wheelRadius = 1.417;          // in
     public static final double Curry  = 0.6;     // tune this - Efficiency of shot
 
@@ -113,8 +120,11 @@ public class TeleOpMecanumVI extends OpMode {
         follower = Constants.create(hardwareMap);
 
         //SetPose must be set to the final value from the AutoAlign
-
-        follower.setPose(new Pose(10, 10, 0));
+        if (PoseStorage.hasRecent(POSE_MAX_AGE_MS)) {
+            follower.setPose(new Pose(PoseStorage.getX(), PoseStorage.getY(), PoseStorage.getHeading()));
+        } else {
+            follower.setPose(DEFAULT_START);
+        }
 
         targetX = HiveCalc.RED_X;
         targetY = HiveCalc.RED_Y;
@@ -122,28 +132,17 @@ public class TeleOpMecanumVI extends OpMode {
 
         // Drive motors.
 
-        leftDriveB = hardwareMap.get(
-                DcMotor.class, "left_drive_b");
-
-        leftDriveF = hardwareMap.get(
-                DcMotor.class, "left_drive_f");
-
-        rightDriveB = hardwareMap.get(
-                DcMotor.class, "right_drive_b");
-
-        rightDriveF = hardwareMap.get(
-                DcMotor.class, "right_drive_f");
+        leftDriveB = hardwareMap.get(DcMotor.class, "left_drive_b");
+        leftDriveF = hardwareMap.get(DcMotor.class, "left_drive_f");
+        rightDriveB = hardwareMap.get(DcMotor.class, "right_drive_b");
+        rightDriveF = hardwareMap.get(DcMotor.class, "right_drive_f");
 
         // Mechanisms.
 
-        intake = hardwareMap.get(
-                DcMotor.class, "intake");
-
-        transfer = hardwareMap.get(
-                DcMotor.class, "transfer");
-
-        shooter = hardwareMap.get(
-                DcMotorEx.class, "shooter");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        servo = hardwareMap.get(Servo.class, "servo");
 
         leftDriveF.setDirection(DcMotor.Direction.FORWARD);
         leftDriveB.setDirection(DcMotor.Direction.FORWARD);
@@ -195,7 +194,7 @@ public class TeleOpMecanumVI extends OpMode {
     public void loop() {
         //PedroPathing Localisation
 
-        follower.localizer.update();
+        follower.update();
 
         Pose pose = follower.pose();
 
@@ -217,6 +216,13 @@ public class TeleOpMecanumVI extends OpMode {
                 targetY = HiveCalc.RED_Y;
             }
         }
+        if (gamepad1.dpadUpWasPressed()){
+            fieldCentric =!fieldCentric;
+
+        }
+        if(gamepad1.xWasPressed()){
+            headingOffset = robotHeading;
+        }
 
         //Hive Distance Calculation
         double deltaX = targetX - robotX;
@@ -235,6 +241,7 @@ public class TeleOpMecanumVI extends OpMode {
         double currentRuntime = getRuntime();
 
         double dt = currentRuntime - lastRuntime;
+        lastRuntime = currentRuntime;
 
         if (dt <= 0.001) {
             dt = 0.02;
@@ -247,6 +254,8 @@ public class TeleOpMecanumVI extends OpMode {
             lastHeadingError = headingError;
             lastXError = 0;
             lastYError = 0;
+            holdX = robotX;
+            holdY = robotY;
         }
         if (gamepad1.rightBumperWasPressed()) {
             shooterEnabled = !shooterEnabled;
@@ -268,6 +277,21 @@ public class TeleOpMecanumVI extends OpMode {
             intake.setPower(-0.60);
         }else{
             transfer.setPower(0.0);
+            intake.setPower(0.0);
+        }
+        if(gamepad1.leftTriggerWasPressed()){
+            final double holdLtriggerPos = gamepad1.left_trigger;
+            servo.setPosition(holdLtriggerPos);
+        }
+        boolean intakeON = false;
+        if(gamepad1.leftBumperWasPressed() && !intakeON){
+            intake.setPower(-0.6);
+            transfer.setPower(0.6);
+            intakeON = true;
+        }else if(gamepad1.leftBumperWasPressed() && intakeON){
+            intake.setPower(0);
+            transfer.setPower(0);
+            intakeON = false;
         }
 
 
@@ -311,11 +335,17 @@ public class TeleOpMecanumVI extends OpMode {
 
             lastXError = xError;
             lastYError = yError;
+            rotationCommand = clamp(
+                    HEADING_KP * headingError
+                            + HEADING_KD * (headingError - lastHeadingError) / dt,
+                    -MAX_ROTATION_POWER, MAX_ROTATION_POWER);
+            lastHeadingError = headingError;
 
         } else {
 
-            fieldX = gamepad1.left_stick_x;
-            fieldY = -gamepad1.left_stick_y;
+            fieldX = -gamepad1.left_stick_y;
+            fieldY = -gamepad1.left_stick_x;
+            rotationCommand = -gamepad1.right_stick_x;
 
             lastXError = 0;
             lastYError = 0;
@@ -326,18 +356,32 @@ public class TeleOpMecanumVI extends OpMode {
 
 
 
-            telemetry.addData("Alliance", alliance);
-            telemetry.addData("Auto aim", autoAimEnabled);
-            telemetry.addData("dt", dt);
-            telemetry.addData("Distance" , distance);
-            telemetry.addData("Current Target RPM", targetRPM);
-            telemetry.addData("Actual RPM", actualRPM);
-            telemetry.addData("Shooter ready", shooterReady);
-            telemetry.addData("Field Y Position", fieldY);
-            telemetry.addData("Field X Position" , fieldX);
-            telemetry.update();
+
 
         }
+        double forward, strafe;
+        if (autoAimEnabled || fieldCentric) {
+            double h = autoAimEnabled ? robotHeading : robotHeading - headingOffset;
+            forward =  fieldX * Math.cos(h) + fieldY * Math.sin(h);
+            strafe  = -fieldX * Math.sin(h) + fieldY * Math.cos(h);
+        } else {
+            forward = fieldX;
+            strafe  = fieldY;
+        }
+        follower.manual(forward, strafe, rotationCommand);
+
+        telemetry.addData("Alliance", alliance);
+        telemetry.addData("Auto aim", autoAimEnabled);
+        telemetry.addData("dt", dt);
+        telemetry.addData("Distance" , distance);
+        telemetry.addData("Current Target RPM", targetRPM);
+        telemetry.addData("Actual RPM", actualRPM);
+        telemetry.addData("Shooter ready", shooterReady);
+        telemetry.addData("Field Y Position", fieldY);
+        telemetry.addData("Field X Position" , fieldX);
+        telemetry.addData("Drive mode" , fieldCentric ? "Field" : "ROBOT");
+        telemetry.update();
+
 
 
     }}

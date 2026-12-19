@@ -7,7 +7,8 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-
+import com.qualcomm.robotcore.hardware.Servo;
+import org.firstinspires.ftc.teamcode.PoseStorage;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -37,6 +38,7 @@ public class AutoCodeStrat1 extends OpMode {
     private DcMotor shooter;
     private DcMotor transfer;
     private DcMotor intake;
+    private Servo servo;
     /**
      * This poseFactory object specifies that our poses will use degrees instead of radians.
      */
@@ -115,7 +117,7 @@ public class AutoCodeStrat1 extends OpMode {
 
     private Command autoBot(){
         return sequential(
-                follow(follower, Paths.path1()),
+                follow(follower, Paths.path1Red()),
 
                 instant(() -> {
                     shootStart = System.currentTimeMillis();
@@ -161,6 +163,7 @@ public class AutoCodeStrat1 extends OpMode {
         shooter = hardwareMap.get(DcMotor.class, "shooter");
         intake = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
+        servo = hardwareMap.get(Servo.class, "servo");
 
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -170,7 +173,7 @@ public class AutoCodeStrat1 extends OpMode {
         transfer.setPower(0);
         shooter.setPower(0);
 
-        follower.setPose(Paths.start);
+        follower.setPose(Paths.startRed);
         follower.update();
     }
 
@@ -185,6 +188,7 @@ public class AutoCodeStrat1 extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
         Scheduler.execute();
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -198,7 +202,8 @@ public class AutoCodeStrat1 extends OpMode {
 
     @Override
     public void stop() {
-        PositStorage.autonomousEndPose = follower.pose();
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
+
         //saves your position in that file
         intake.setPower(0);
         transfer.setPower(0);

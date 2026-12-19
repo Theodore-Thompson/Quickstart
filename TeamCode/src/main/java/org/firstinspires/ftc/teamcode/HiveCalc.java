@@ -21,6 +21,7 @@ public class HiveCalc {
 
 
     public static final double TICKS_PER_REV = 103.8;
+    // was false
 
     public enum Alliance {
         RED, BLUE
@@ -100,7 +101,7 @@ public class HiveCalc {
      * until the table is calibrated.
      */
 
-    private static final boolean TABLE_CALIBRATED = false;
+    private static final boolean TABLE_CALIBRATED = true;
 
     private static final double[] DISTANCES = {
             24, 36, 48, 60, 72

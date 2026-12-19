@@ -13,6 +13,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -20,8 +21,9 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 
 import org.firstinspires.ftc.teamcode.PositStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.PoseStorage;
 
-@Autonomous
+@Autonomous @Disabled
 public class AutoCodeStrat2 extends OpMode {
     private Follower follower;
     private DcMotor flywheel;
@@ -40,7 +42,7 @@ public class AutoCodeStrat2 extends OpMode {
      */
     private Command autoShot() {
         return sequential(
-                follow(follower, Paths.path1()),
+                follow(follower, Paths.path1Red()),
                 instant(() -> flywheel.setPower(1)),
                 waitUntil(() -> flywheel.getCurrentPosition() > 1000),
                 instant(() -> flywheel.setPower(0)),
@@ -57,7 +59,7 @@ public class AutoCodeStrat2 extends OpMode {
          * Instantiate the flywheel object with configuration name "flywheel"
          */
         flywheel = hardwareMap.get(DcMotor.class, "flywheel");
-        follower.setPose(Paths.start);
+        follower.setPose(Paths.startRed);
         follower.update();
     }
 
@@ -72,6 +74,7 @@ public class AutoCodeStrat2 extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
         Scheduler.execute();
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -83,7 +86,8 @@ public class AutoCodeStrat2 extends OpMode {
 
     @Override
     public void stop() {
-        PositStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
 
     }
 }

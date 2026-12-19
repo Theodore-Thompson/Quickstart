@@ -13,8 +13,8 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow ;
-import org.firstinspires.ftc.teamcode.PositStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.PoseStorage;
 
 @Autonomous(name = "Park Blue")
 public class AutoCodeStrat3BPark extends OpMode{
@@ -27,7 +27,7 @@ public class AutoCodeStrat3BPark extends OpMode{
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(Paths.start);
+        follower.setPose(Paths.startBlue);
         follower.update();
     }
     public void start(){
@@ -36,6 +36,7 @@ public class AutoCodeStrat3BPark extends OpMode{
     @Override
     public void loop() {
         follower.update();
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
         Scheduler.execute();
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -44,6 +45,11 @@ public class AutoCodeStrat3BPark extends OpMode{
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.update();
+
+    }
+    @Override
+    public void stop() {
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
 
     }
 }

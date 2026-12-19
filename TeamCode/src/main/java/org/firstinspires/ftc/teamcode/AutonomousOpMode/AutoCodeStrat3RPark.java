@@ -13,21 +13,21 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow ;
+import org.firstinspires.ftc.teamcode.PoseStorage;
 
-import org.firstinspires.ftc.teamcode.PositStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "Park Red")
 public class AutoCodeStrat3RPark extends OpMode {
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private Command sequence() {
-        return sequential(follow(follower, Paths.parkB()));
+        return sequential(follow(follower, Paths.parkR()));
     }
     @Override
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(Paths.start);
+        follower.setPose(Paths.startRed);
         follower.update();
     }
     public void start(){
@@ -36,6 +36,7 @@ public class AutoCodeStrat3RPark extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
         Scheduler.execute();
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -44,6 +45,11 @@ public class AutoCodeStrat3RPark extends OpMode {
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.update();
+
+    }
+    @Override
+    public void stop() {
+        PoseStorage.save(follower.pose().x(), follower.pose().y(), follower.pose().heading());
 
     }
 }
